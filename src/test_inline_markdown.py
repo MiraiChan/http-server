@@ -1,7 +1,11 @@
 import unittest
 
 from textnode import TextNode, TextType
-from inline_markdown import split_nodes_delimiter
+from inline_markdown import (
+    split_nodes_delimiter,
+    extract_markdown_images,
+    extract_markdown_links,
+)
 
 
 class TestInlineMarkdown(unittest.TestCase):
@@ -157,6 +161,78 @@ class TestInlineMarkdown(unittest.TestCase):
         )
 
         self.assertEqual(new_nodes, [])
+
+    def test_extract_markdown_images(self):
+        matches = extract_markdown_images(
+            "This is an ![image](https://example.com/image.png)"
+        )
+
+        self.assertListEqual(
+            [("image", "https://example.com/image.png")],
+            matches
+        )
+
+    def test_extract_multiple_images(self):
+        matches = extract_markdown_images(
+            "![cat](cat.png) and ![dog](dog.png)"
+        )
+
+        self.assertEqual(
+            matches,
+            [("cat", "cat.png"), ("dog", "dog.png")]
+        )
+
+    def test_extract_markdown_links(self):
+        matches = extract_markdown_links(
+            "Visit [Google](https://google.com)"
+        )
+
+        self.assertEqual(
+            matches,
+            [("Google", "https://google.com")]
+        )
+
+    def test_extract_multiple_links(self):
+        matches = extract_markdown_links(
+            "[Google](https://google.com) and [Apple](https://apple.com)"
+        )
+
+        self.assertEqual(
+            matches,
+            [
+                ("Google", "https://google.com"),
+                ("Apple", "https://apple.com"),
+            ]
+        )
+
+    def test_links_ignore_images(self):
+        matches = extract_markdown_links(
+            "![cat](cat.png) and [Google](https://google.com)"
+        )
+
+        self.assertEqual(
+            matches,
+            [("Google", "https://google.com")]
+        )
+
+    def test_images_ignore_links(self):
+        matches = extract_markdown_images(
+            "[Google](https://google.com) and ![cat](cat.png)"
+        )
+
+        self.assertEqual(matches, [("cat", "cat.png")])
+
+    def test_no_images(self):
+        self.assertEqual(
+            extract_markdown_images("Normal text"),
+            []
+        )
+
+    def test_no_links(self):
+        self.assertEqual(
+            extract_markdown_links("Normal text"),
+            []
+        )
 
 
 if __name__ == "__main__":
