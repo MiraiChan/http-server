@@ -5,6 +5,8 @@ from inline_markdown import (
     split_nodes_delimiter,
     extract_markdown_images,
     extract_markdown_links,
+    split_nodes_image,
+    split_nodes_link,
 )
 
 
@@ -234,6 +236,204 @@ class TestInlineMarkdown(unittest.TestCase):
             []
         )
 
+    def test_split_images(self):
+        node = TextNode(
+            "This is ![cat](cat.png) and ![dog](dog.png)",
+            TextType.TEXT
+        )
+
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("cat", TextType.IMAGE, "cat.png"),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("dog", TextType.IMAGE, "dog.png"),
+            ],
+            split_nodes_image([node])
+        )
+
+    def test_split_single_image(self):
+        node = TextNode("![cat](cat.png)", TextType.TEXT)
+
+        self.assertEqual(
+            split_nodes_image([node]),
+            [TextNode("cat", TextType.IMAGE, "cat.png")]
+        )
+
+    def test_split_image_with_trailing_text(self):
+        node = TextNode(
+            "![cat](cat.png) is cute",
+            TextType.TEXT
+        )
+
+        self.assertEqual(
+            split_nodes_image([node]),
+            [
+                TextNode("cat", TextType.IMAGE, "cat.png"),
+                TextNode(" is cute", TextType.TEXT),
+            ]
+        )
+
+    def test_split_no_images(self):
+        node = TextNode("Normal text", TextType.TEXT)
+
+        self.assertEqual(
+            split_nodes_image([node]),
+            [node]
+        )
+
+    def test_split_images_ignore_formatted_nodes(self):
+        node = TextNode("![cat](cat.png)", TextType.BOLD)
+
+        self.assertEqual(
+            split_nodes_image([node]),
+            [node]
+        )
+
+    def test_split_adjacent_images(self):
+        node = TextNode(
+            "![cat](cat.png)![dog](dog.png)",
+            TextType.TEXT
+        )
+
+        self.assertEqual(
+            split_nodes_image([node]),
+            [
+                TextNode("cat", TextType.IMAGE, "cat.png"),
+                TextNode("dog", TextType.IMAGE, "dog.png"),
+            ]
+        )
+
+    def test_split_images_empty_list(self):
+        self.assertEqual(split_nodes_image([]), [])
+
+    def test_split_links(self):
+        node = TextNode(
+            "Visit [Google](https://google.com) and "
+            "[Apple](https://apple.com)",
+            TextType.TEXT
+        )
+
+        self.assertEqual(
+            split_nodes_link([node]),
+            [
+                TextNode("Visit ", TextType.TEXT),
+                TextNode(
+                    "Google",
+                    TextType.LINK,
+                    "https://google.com"
+                ),
+                TextNode(" and ", TextType.TEXT),
+                TextNode(
+                    "Apple",
+                    TextType.LINK,
+                    "https://apple.com"
+                ),
+            ]
+        )
+
+    def test_split_single_link(self):
+        node = TextNode(
+            "[Google](https://google.com)",
+            TextType.TEXT
+        )
+
+        self.assertEqual(
+            split_nodes_link([node]),
+            [
+                TextNode(
+                    "Google",
+                    TextType.LINK,
+                    "https://google.com"
+                )
+            ]
+        )
+
+    def test_split_link_with_trailing_text(self):
+        node = TextNode(
+            "[Google](https://google.com) is useful",
+            TextType.TEXT
+        )
+
+        self.assertEqual(
+            split_nodes_link([node]),
+            [
+                TextNode(
+                    "Google",
+                    TextType.LINK,
+                    "https://google.com"
+                ),
+                TextNode(" is useful", TextType.TEXT),
+            ]
+        )
+
+    def test_split_no_links(self):
+        node = TextNode("Normal text", TextType.TEXT)
+
+        self.assertEqual(
+            split_nodes_link([node]),
+            [node]
+        )
+
+    def test_split_links_ignore_formatted_nodes(self):
+        node = TextNode(
+            "[Google](https://google.com)",
+            TextType.CODE
+        )
+
+        self.assertEqual(
+            split_nodes_link([node]),
+            [node]
+        )
+
+    def test_split_adjacent_links(self):
+        node = TextNode(
+            "[First](first.com)[Second](second.com)",
+            TextType.TEXT
+        )
+
+        self.assertEqual(
+            split_nodes_link([node]),
+            [
+                TextNode("First", TextType.LINK, "first.com"),
+                TextNode("Second", TextType.LINK, "second.com"),
+            ]
+        )
+
+    def test_split_links_ignore_images(self):
+        node = TextNode(
+            "![cat](cat.png) and [cat](cat.png)",
+            TextType.TEXT
+        )
+
+        self.assertEqual(
+            split_nodes_link([node]),
+            [
+                TextNode("![cat](cat.png) and ", TextType.TEXT),
+                TextNode("cat", TextType.LINK, "cat.png"),
+            ]
+        )
+
+    def test_split_images_and_links(self):
+        node = TextNode(
+            "![cat](cat.png) and [Google](google.com)",
+            TextType.TEXT
+        )
+
+        new_nodes = split_nodes_image([node])
+        new_nodes = split_nodes_link(new_nodes)
+
+        self.assertEqual(
+            new_nodes,
+            [
+                TextNode("cat", TextType.IMAGE, "cat.png"),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("Google", TextType.LINK, "google.com"),
+            ]
+        )
+
+    def test_split_links_empty_list(self):
+        self.assertEqual(split_nodes_link([]), [])
 
 if __name__ == "__main__":
     unittest.main()
