@@ -7,6 +7,7 @@ from inline_markdown import (
     extract_markdown_links,
     split_nodes_image,
     split_nodes_link,
+    text_to_textnodes,
 )
 
 
@@ -434,6 +435,94 @@ class TestInlineMarkdown(unittest.TestCase):
 
     def test_split_links_empty_list(self):
         self.assertEqual(split_nodes_link([]), [])
+
+    def test_text_to_textnodes_plain(self):
+        self.assertEqual(
+            text_to_textnodes("Hello world"),
+            [TextNode("Hello world", TextType.TEXT)]
+        )
+
+    def test_text_to_textnodes_bold(self):
+        self.assertEqual(
+            text_to_textnodes("Hello **world**"),
+            [
+                TextNode("Hello ", TextType.TEXT),
+                TextNode("world", TextType.BOLD),
+            ]
+        )
+
+    def test_text_to_textnodes_italic(self):
+        self.assertEqual(
+            text_to_textnodes("Hello _world_"),
+            [
+                TextNode("Hello ", TextType.TEXT),
+                TextNode("world", TextType.ITALIC),
+            ]
+        )
+
+    def test_text_to_textnodes_code(self):
+        self.assertEqual(
+            text_to_textnodes("Run `print()`"),
+            [
+                TextNode("Run ", TextType.TEXT),
+                TextNode("print()", TextType.CODE),
+            ]
+        )
+
+    def test_text_to_textnodes_image(self):
+        self.assertEqual(
+            text_to_textnodes("![cat](cat.png)"),
+            [
+                TextNode("cat", TextType.IMAGE, "cat.png"),
+            ]
+        )
+
+    def test_text_to_textnodes_link(self):
+        self.assertEqual(
+            text_to_textnodes("[Google](https://google.com)"),
+            [
+                TextNode(
+                    "Google",
+                    TextType.LINK,
+                    "https://google.com"
+                ),
+            ]
+        )
+
+    def test_text_to_textnodes_all_types(self):
+        text = (
+            "This is **text** with an _italic_ word "
+            "and a `code block` and an "
+            "![obi wan image](https://i.imgur.com/fJRm4Vk.jpeg) "
+            "and a [link](https://boot.dev)"
+        )
+
+        self.assertEqual(
+            text_to_textnodes(text),
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("text", TextType.BOLD),
+                TextNode(" with an ", TextType.TEXT),
+                TextNode("italic", TextType.ITALIC),
+                TextNode(" word and a ", TextType.TEXT),
+                TextNode("code block", TextType.CODE),
+                TextNode(" and an ", TextType.TEXT),
+                TextNode(
+                    "obi wan image",
+                    TextType.IMAGE,
+                    "https://i.imgur.com/fJRm4Vk.jpeg"
+                ),
+                TextNode(" and a ", TextType.TEXT),
+                TextNode(
+                    "link",
+                    TextType.LINK,
+                    "https://boot.dev"
+                ),
+            ]
+        )
+
+    def test_text_to_textnodes_empty(self):
+        self.assertEqual(text_to_textnodes(""), [])
 
 if __name__ == "__main__":
     unittest.main()
