@@ -1,13 +1,16 @@
+import os
+import shutil
+
+from copy_static import copy_static
 from textnode import TextNode, TextType
 
 
 def main():
-    node = TextNode(
-        "This is some anchor text",
-        TextType.LINK,
-        "https://www.boot.dev"
-    )
-    print(node)
+    if os.path.exists("public"):
+        shutil.rmtree("public")
+
+    copy_static("static", "public")
 
 
-main()
+if __name__ == "__main__":
+    main()
