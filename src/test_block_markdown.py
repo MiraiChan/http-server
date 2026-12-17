@@ -5,6 +5,7 @@ from block_markdown import (
     block_to_block_type,
     BlockType,
     markdown_to_html_node,
+    extract_title,
 )
 
 class TestBlockMarkdown(unittest.TestCase):
@@ -272,6 +273,54 @@ print("Hello")
         html = markdown_to_html_node("  \n\n  ").to_html()
 
         self.assertEqual(html, "<div></div>")
+
+    def test_extract_title(self):
+        self.assertEqual(
+            extract_title("# Hello"),
+            "Hello"
+        )
+
+    def test_extract_title_with_whitespace(self):
+        self.assertEqual(
+            extract_title("#   Hello   "),
+            "Hello"
+        )
+
+    def test_extract_title_multiline(self):
+        md = "Some text\n\n# My title\n\nAnother paragraph"
+
+        self.assertEqual(
+            extract_title(md),
+            "My title"
+        )
+
+    def test_extract_title_ignore_h2(self):
+        md = "## Subtitle\n\n# Main title"
+
+        self.assertEqual(
+            extract_title(md),
+            "Main title"
+        )
+
+    def test_extract_title_multiple_h1(self):
+        md = "# First title\n\n# Second title"
+
+        self.assertEqual(
+            extract_title(md),
+            "First title"
+        )
+
+    def test_extract_title_missing(self):
+        with self.assertRaises(ValueError):
+            extract_title("Normal paragraph")
+
+    def test_extract_title_only_h2(self):
+        with self.assertRaises(ValueError):
+            extract_title("## Subtitle")
+
+    def test_extract_title_empty(self):
+        with self.assertRaises(ValueError):
+            extract_title("")
 
 if __name__ == "__main__":
     unittest.main()
