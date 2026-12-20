@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -48 100 96" fill="#e1c383">
+  <defs>
+    <path id="star" d="M0-5 1-1 4 0 1 1 0 5-1 1-4 0-1-1Z"/>
+    <g id="half">
+      <use href="#star" x="16" y="-35"/>
+      <use href="#star" x="30" y="-26"/>
+      <use href="#star" x="41" y="-12"/>
+      <path d="M0 39Q8 31 26 35Q10 30 4 25L3 13Q6 6 19 5Q33 4 36-7Q29 4 15 2Q25-5 23-19Q19-5 10-2L2 4 1-10Q13-16 12-29Q9-19 1-16L0-33Z"/>
+      <path fill="none" stroke="#e1c383" stroke-width="1.5" d="M1 22Q9 11 22 12T44 1M9 33Q17 31 21 41M12-3Q16-9 13-16M23-10Q30-11 30-17M25 12Q33 11 38 17M3 29Q3 39 12 43"/>
+      <path d="M10-20Q17-20 18-27Q11-26 10-20M15-8Q8-9 7-15Q14-14 15-8M30 0Q27-7 32-10Q35-4 30 0M36 8Q39 0 48 1Q44 8 36 8M18 12Q21 20 29 18Q25 12 18 12M9 16Q15 16 17 24Q10 23 9 16"/>
+    </g>
+  </defs>
+  <use href="#star" y="-42"/>
+  <use href="#half"/><use href="#half" transform="scale(-1 1)"/>
+</svg>
