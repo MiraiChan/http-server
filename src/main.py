@@ -3,7 +3,7 @@ import shutil
 
 from copy_static import copy_static
 from textnode import TextNode, TextType
-from generate_page import generate_page
+from generate_page import generate_pages_recursive
 
 
 def main():
@@ -12,10 +12,10 @@ def main():
 
     copy_static("static", "public")
 
-    generate_page(
-        "content/index.md",
+    generate_pages_recursive(
+        "content",
         "template.html",
-        "public/index.html"
+        "public"
     )
 
 
