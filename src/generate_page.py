@@ -18,3 +18,10 @@ def generate_page(from_path: str, template_path: str, dest_path: str):
 
     template = template.replace("{{ Title }}", title)
     template = template.replace("{{ Content }}", html)
+
+    dest_dir = os.path.dirname(dest_path)
+    if dest_dir:
+        os.makedirs(dest_dir, exist_ok=True)
+
+    with open(dest_path, "w", encoding="utf-8") as file:
+        file.write(template)
