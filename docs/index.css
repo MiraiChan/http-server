@@ -1,0 +1,109 @@
+:root {
+  color-scheme: dark;
+  --gold: #e4c78c;
+  --rule: #8d794d;
+  --forest: #0c211d;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  width: min(1026px, 90%);
+  background: radial-gradient(ellipse 75% 640px at top, #23463b, transparent), var(--forest);
+  color: #eee6d4;
+  font: 1.18rem/1.7 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+header, footer, h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+header { margin: 2rem auto 1rem; max-width: 550px; }
+header a { display: flex; }
+header::before, header::after, h2::before, h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rule));
+}
+header::after, h2::after { transform: scaleX(-1); }
+h1, h2, h3, footer {
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  color: var(--gold);
+  font-weight: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.2;
+}
+h1, h2, footer { text-transform: uppercase; letter-spacing: .09em; }
+h1 { font-size: clamp(1.75rem, 5vw, 3.8rem); margin: 0 auto 2rem; }
+h2 { font-size: clamp(1.3rem, 3vw, 1.85rem); margin: 2.4rem auto 1.6rem; }
+h3 { font-size: 1.6rem; }
+p, ul, ol, pre, blockquote { max-width: 720px; margin: 1.2em auto; }
+a, li::marker { color: var(--gold); }
+a { text-underline-offset: .22em; }
+a:hover { color: white; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+p:has(> img) {
+  max-width: none;
+  padding: 5px;
+  border: 1px solid var(--rule);
+  box-shadow: 0 12px 30px #0004;
+}
+p img { display: block; width: 100%; }
+blockquote {
+  text-align: center;
+  text-wrap: balance;
+  color: var(--gold);
+  font-size: 1.2em;
+  font-style: italic;
+}
+h1 + p:has(a[href="/"]), div:has(> h1):not(:has(img)) p,
+h1 + p:has(img) + p { text-align: center; }
+h1 + p:has(img) + p { margin-bottom: 0; }
+h1 + p:has(img) + p + blockquote { margin-top: .25em; }
+pre, code { background: #051714; color: #e3cf9f; border-radius: 3px; }
+code { padding: .15em .3em; font-size: .88em; }
+pre { padding: 1em; overflow: auto; border-left: 2px solid var(--rule); }
+pre code { padding: 0; }
+footer { margin: 4rem auto 2rem; border-top: 1px solid var(--rule); padding-top: 2rem; font-size: .9rem; }
+
+/* The Markdown blog index links double as illustrated covers. */
+ul:has(a[href^="/blog/"]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 1.3rem;
+  list-style: none;
+  padding: 0;
+  max-width: none;
+}
+a[href^="/blog/"] {
+  display: block;
+  height: 100%;
+  border: 1px solid var(--rule);
+  background: #152f29;
+  padding: 0 1rem 1rem;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.4;
+  font-size: 1.3rem;
+}
+a[href^="/blog/"]:hover { background: #214338; border-color: var(--gold); }
+a[href^="/blog/"]::before {
+  content: "";
+  display: block;
+  aspect-ratio: 2;
+  margin: 0 -1rem 1rem;
+  background: var(--cover) center / cover;
+  border-bottom: 1px solid var(--rule);
+}
+a[href="/blog/glorfindel"] { --cover: url(images/glorfindel.png); }
+a[href="/blog/tom"] { --cover: url(images/tom.png); }
+a[href="/blog/majesty"] { --cover: url(images/rivendell.png); }
+@media (max-width: 600px) {
+  body { font-size: 1.05rem; }
+  header { margin-top: 1rem; }
+  h1 { margin-bottom: 1.25rem; }
+  h2 { gap: .4em; }
+}
